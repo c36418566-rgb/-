@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>감염병 탐험대</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cover.css">
+</head>
+<body>
+  <main>
+    <div class="top"><h1>🦠 감염병 탐험대</h1><div class="top-btns"><button id="btn-sound" class="ghost small">🔊</button><button id="btn-help" class="ghost small">❓ 게임 방법</button></div></div>
+    <div id="role-bar" hidden>
+      <span id="role-name"></span>
+      <button id="btn-role" class="ghost">역할 바꾸기</button>
+    </div>
+    <h2 id="stage-title"></h2>
+    <p id="mission"></p>
+    <div id="mission-bar" hidden>
+      <div id="todo-bar">👉 <b>지금 할 일</b> <span id="todo-text"></span></div>
+      <div class="mb-top"><b id="mb-title"></b><button id="btn-mission" class="ghost small">📋 미션 보기</button></div>
+      <div class="mb-prog"><div class="pbar"><i id="mb-fill"></i></div><b id="mb-day"></b></div>
+      <div id="mb-goals"></div>
+    </div>
+
+    <div class="board">
+      <canvas id="village" width="800" height="500"></canvas>
+      <aside id="stats">
+        <div class="stat"><span>날짜</span><b id="s-day">0</b>일째</div>
+        <div class="stat"><span>🟩 건강 (S)</span><b id="s-s">0</b></div>
+        <div class="stat"><span>🟧 잠재기·전파 불가 (E1)</span><b id="s-e1">0</b></div>
+        <div class="stat"><span>🟪 증상 전 전파 (E2)</span><b id="s-e2">0</b></div>
+        <div class="stat"><span>🟥 경증 (I1)</span><b id="s-i1">0</b></div>
+        <div class="stat"><span>🟥 중증 (I2)</span><b id="s-i2">0</b></div>
+        <div class="stat"><span>🛏 병상 사용</span><b id="s-bed">0</b></div>
+        <div class="stat"><span>🟦 회복 (R)</span><b id="s-r">0</b></div>
+        <div class="stat"><span>💀 사망 (D)</span><b id="s-d">0</b></div>
+        <div class="stat"><span>이론 R0 (계산)</span><b id="s-th">-</b></div>
+        <div class="stat big"><span>실제 R0 (초기 환자 1명이 옮긴 평균)</span><b id="s-r0">-</b></div>
+        <div class="stat"><span>증상 전에 일어난 전파</span><b id="s-pre">-</b></div>
+        <div class="stat"><span>📉 정책 사회 비용</span><b id="s-cost">0</b></div>
+      </aside>
+      <div id="med-panel" hidden>
+        <h3>🩺 병원 <small id="med-day"></small></h3>
+        <div id="med-beds"></div>
+        <div class="epi-btns two">
+          <button id="btn-med-buy" class="ghost"></button>
+          <button id="btn-med-next">다음 날로 ▶</button>
+        </div>
+        <button id="btn-med-skip" class="ghost small">⏩ 끝까지 보기</button>
+        <p id="med-days"></p>
+        <p id="med-msg"></p>
+        <p id="med-note"></p>
+        <div id="med-list-box" hidden>
+          <h4>🆘 중증 환자 <small>노인이 먼저 · 병상이 없으면 위험이 쌓여요</small></h4>
+          <div id="med-list"></div>
+        </div>
+        <div id="med-goals"></div>
+      </div>
+      <div id="cit-panel" hidden>
+        <h3>👪 우리 집 <small id="cit-day"></small></h3>
+        <div id="cit-family"></div>
+        <div id="predict-box" hidden>
+          <p id="pr-q"></p><div id="pr-opts"></div><p id="pr-result"></p>
+          <div class="pr-btns"><button id="pr-skip" class="ghost small">건너뛰기</button><button id="pr-ok" class="small" hidden>알겠어요</button></div>
+        </div>
+        <div class="cit-toggles">
+          <button id="cit-mask" class="tog"></button>
+          <button id="cit-stay" class="tog"></button>
+          <button id="cit-rest" class="tog"></button>
+        </div>
+        <div id="cit-r"></div>
+        <div id="cit-life"></div>
+        <button id="btn-cit-next">다음 날로 ▶</button>
+        <button id="btn-cit-skip" class="ghost small">⏩ 끝까지 보기</button>
+        <p id="cit-note"></p>
+        <div id="cit-goals"></div>
+      </div>
+      <div id="epi-panel" hidden>
+        <h3>🔬 역학조사 본부 <small id="epi-day"></small></h3>
+        <div id="epi-sel"></div>
+        <div class="epi-btns">
+          <button id="btn-epi-trace">🔎 접촉자 추적</button>
+          <button id="btn-epi-test" class="ghost">🧪 검사</button>
+          <button id="btn-epi-hint" class="ghost">💡 감염자는?</button>
+        </div>
+        <button id="btn-epi-next">다음 날로 ▶</button>
+        <button id="btn-epi-skip" class="ghost small">⏩ 끝까지 보기</button>
+        <p id="epi-msg"></p>
+        <p id="epi-hint" hidden></p>
+        <div id="epi-control"></div>
+        <p id="epi-note"></p>
+        <div id="epi-contacts-box" hidden>
+          <h4>🔎 접촉자 목록 <small>위험도 순</small></h4>
+          <div id="epi-contacts"></div>
+        </div>
+        <div id="epi-stats"></div>
+        <div id="epi-goals"></div>
+      </div>
+    </div>
+
+    <p id="info">사람을 누르면 상태를 볼 수 있어요.</p>
+    <details id="more-info">
+    <summary>📊 자세히 보기 <small>(구획 모형 · 시간 흐름 · 그래프)</small></summary>
+    <section id="flow">
+      <h3 class="sec">🧬 구획 모형 <small>사람을 병의 진행 상태별 칸(구획)으로 나눠 인원이 어떻게 옮겨 가는지 보는 방법이에요</small></h3>
+      <svg id="flow-svg" viewBox="0 0 760 196" xmlns="http://www.w3.org/2000/svg"></svg>
+      <p id="flow-info">상자를 눌러 보세요. 그 구획의 사람들이 지도에서 강조돼요.</p>
+      <p id="flow-unknown" hidden></p>
+      <h3 class="sec">⏱ 감염 후 시간 흐름 <small>잠복기, 잠재기, 감염 가능 기간은 서로 달라요</small>
+        <button id="btn-terms" class="ghost small">📖 용어 풀이 다시 보기</button></h3>
+      <div id="timeline"></div>
+    </section>
+    <canvas id="chart" width="720" height="200"></canvas>
+    <div id="legend"></div>
+    </details>
+
+    <section id="briefing" hidden>
+      <h3 class="sec">📋 방역 브리핑 <small id="brief-day"></small></h3>
+      <div id="brief-grid"></div>
+      <div id="brief-hospital"></div>
+      <div id="brief-predict"></div>
+      <div id="brief-goals"></div>
+      <div class="gauges">
+        <div class="gauge" id="g-budget"></div>
+        <div class="gauge" id="g-comp"></div>
+      </div>
+      <p id="brief-note"></p>
+    </section>
+
+    <div id="policy-box">
+      <h3 class="sec">방역 정책 카드 <small>(누르면 켜고 꺼요)</small></h3>
+      <div id="policies"></div>
+    </div>
+
+    <div id="lab-controls">
+      <h3 class="sec">병의 특성 설정</h3>
+      <div id="controls"></div>
+    </div>
+    <div class="buttons">
+      <button id="btn-start">▶ 시작</button>
+      <button id="btn-step">하루만</button>
+      <button id="btn-speed" class="ghost">⚡ 빠르게</button>
+      <button id="btn-skip" class="ghost" hidden>⏩ 끝까지 보기</button>
+      <button id="btn-reset">처음부터</button>
+      <button id="btn-tutorial" class="ghost">🎓 튜토리얼</button>
+      <button id="btn-codex" class="ghost">📖 개념 도감</button>
+    </div>
+    <p id="hint"></p>
+
+    <section id="result" hidden></section>
+  </main>
+
+  <div id="roles" hidden>
+    <div class="roles-inner">
+      <h2>누구로 마을을 지킬까요?</h2>
+      <p>같은 마을, 같은 병이어도 맡은 역할에 따라 할 수 있는 일과 배우는 개념이 달라요. 번호 순서대로 하면 차근차근 배울 수 있어요.</p>
+      <div id="role-path"></div>
+      <div id="role-cards"></div>
+      <button id="btn-lab" class="ghost">🧪 연구소</button>
+      <button id="btn-cert" class="ghost" hidden>🏅 수료증 보기</button>
+      <button id="btn-reset-all" class="ghost small">🗑 기록 지우고 처음부터</button>
+    </div>
+  </div>
+
+  <canvas id="fx"></canvas>
+  <div id="flash"></div>
+  <div id="toast" hidden></div>
+
+  <div id="certificate" hidden>
+    <div class="cert-box">
+      <div class="cert-title">🏅 방역 수료증</div>
+      <p>이름 <input id="cert-name" placeholder="이름을 적어 보세요" maxlength="12"></p>
+      <p class="cert-msg">위 사람은 감염병 탐험대의 네 단계를 모두 깨고, 감염병이 퍼지고 막히는 원리를 직접 해 보며 익혔음을 증명합니다.</p>
+      <ul id="cert-list"></ul>
+      <p id="cert-total"></p>
+      <p id="cert-date"></p>
+      <div class="buttons"><button id="cert-print">🖨️ 인쇄·저장</button><button id="cert-close" class="ghost">닫기</button></div>
+    </div>
+  </div>
+
+  <div id="reqquiz" hidden>
+    <div class="rq-box"><div class="rq-must">📝 꼭 풀어야 하는 퀴즈예요! 풀어야 계속할 수 있어요.</div><div id="rq-body"></div></div>
+  </div>
+
+  <div id="dock" hidden>
+    <span id="dock-day"></span><span id="dock-inf"></span><span id="dock-bed"></span><span id="dock-money"></span>
+    <button id="dock-next">다음 날로 ▶</button>
+  </div>
+
+  <div id="start-screen" hidden>
+    <div id="cover">
+      <div class="cv-virus v1">🦠</div><div class="cv-virus v2">🦠</div><div class="cv-virus v3">🦠</div><div class="cv-virus v4">🦠</div>
+      <div class="cv-badge">감염병 방역 시뮬레이션</div>
+      <h1 class="cv-title">감염병 탐험대</h1>
+      <p class="cv-sub">작은 기침 하나가 마을 전체로 퍼지기 전에,<br>우리가 먼저 알아내고 막아요.</p>
+      <div id="cv-team"></div>
+      <button id="cover-go">▶ 게임 시작</button>
+      <p class="cv-foot">네 가지 역할 · 별 ★★★를 모으며 다음 단계로</p>
+    </div>
+    <div class="start-box" id="howto-box">
+      <h1>🦠 감염병 탐험대</h1>
+      <p class="tagline">마을에 퍼지는 감염병을 막아라!</p>
+      <h3>게임 방법</h3>
+      <ol class="howto">
+        <li><span class="ic">🗺️</span><div><b>① 마을을 봐요</b><small>지도의 사람들은 건강하거나 병에 걸렸어요. 색깔과 표정으로 알 수 있어요.</small></div></li>
+        <li><span class="ic">👆</span><div><b>② 선택해요</b><small>역할마다 쓸 수 있는 버튼이 달라요. 화면 위의 "👉 지금 할 일"이 무엇을 누를지 알려 줘요.</small></div></li>
+        <li><span class="ic">🌙</span><div><b>③ 다음 날로</b><small>선택한 뒤 "다음 날로 ▶"를 누르면 하루가 지나요. 결과를 보고 다시 선택해요.</small></div></li>
+        <li><span class="ic">⭐</span><div><b>④ 별을 모아요</b><small>목표를 하나 이룰 때마다 ★ 하나! 판이 끝나면 왜 그런 결과가 나왔는지 알려 줘요.</small></div></li>
+      </ol>
+      <p class="start-tip">처음이라면 <b>🔬 역학조사관</b>부터 해 보세요. 연습하면서 차근차근 알려 줘요.</p>
+      <button id="start-go">▶ 시작하기</button>
+      <button id="start-close" class="ghost" hidden>닫기</button>
+    </div>
+  </div>
+
+  <div id="mission-card" hidden>
+    <div class="mc-box">
+      <h2 id="mc-title"></h2>
+      <p id="mc-mission"></p>
+      <h4>🎯 별을 받는 조건 <small>(하나 달성할 때마다 ★ 하나, 최대 ★★★)</small></h4>
+      <ul id="mc-goals"></ul>
+      <p id="mc-eta"></p>
+      <p id="mc-how"></p>
+      <button id="mc-start">시작하기 ▶</button>
+    </div>
+  </div>
+
+  <div id="incident" hidden>
+    <div class="incident-box">
+      <div class="inc-head">📰 뉴스 속보</div>
+      <h3 id="inc-title"></h3>
+      <p id="inc-text"></p>
+      <div id="inc-choices"></div>
+      <p id="inc-result"></p>
+      <p id="inc-learn"></p>
+      <button id="inc-next" hidden>계속하기 ▶</button>
+    </div>
+  </div>
+
+  <div id="discovery" hidden>
+    <div class="dc-head"><b id="dc-title"></b><button id="dc-close" class="ghost small">✕</button></div>
+    <p id="dc-text"></p>
+    <div id="dc-figure"></div>
+    <button id="dc-quiz" class="ghost small">❓ 문제 풀어 보기 (선택)</button>
+  </div>
+
+  <div id="event" hidden>
+    <div class="event-box">
+      <div class="event-head">
+        <canvas id="event-face" width="264" height="264"></canvas>
+        <p id="event-text"></p>
+      </div>
+      <div id="event-concept"></div>
+      <div id="event-figure"></div>
+      <p id="event-q"></p>
+      <div id="event-opts"></div>
+      <p id="event-why"></p>
+      <button id="event-next" hidden>계속하기 ▶</button>
+    </div>
+  </div>
+
+  <div id="codex" hidden>
+    <div class="codex-inner">
+      <h2>📖 개념 도감</h2>
+      <p id="codex-sub"></p>
+      <div id="codex-cards"></div>
+      <button id="codex-close">닫기</button>
+    </div>
+  </div>
+
+  <div id="story" hidden>
+    <div class="face"><canvas id="mayor-face" width="264" height="264"></canvas><small>이장님</small></div>
+    <div class="bubble">
+      <p id="story-text"></p>
+      <p id="story-learn" hidden></p>
+      <p id="story-wait" hidden></p>
+      <button id="story-next">다음 ▶</button>
+    </div>
+    <button id="story-skip" class="ghost">건너뛰기</button>
+  </div>
+
+  <script src="model.js"></script>
+  <script src="ui.js"></script>
+  <script src="sound.js"></script>
+  <script src="fx.js"></script>
+  <script src="map.js"></script>
+  <script src="callout.js"></script>
+  <script src="dock.js"></script>
+  <script src="chart.js"></script>
+  <script src="flow.js"></script>
+  <script src="policy.js"></script>
+  <script src="sprites.js"></script>
+  <script src="bust.js"></script>
+  <script src="figures.js"></script>
+  <script src="portraits.js"></script>
+  <script src="story.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="roles.js"></script>
+  <script src="progress.js"></script>
+  <script src="concepts.js"></script>
+  <script src="events.js"></script>
+  <script src="quizzes.js"></script>
+  <script src="reqquiz.js"></script>
+  <script src="incidents.js"></script>
+  <script src="epi.js"></script>
+  <script src="citizen.js"></script>
+  <script src="medic.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="flatten.js"></script>
+  <script src="results.js"></script>
+  <script src="mission.js"></script>
+  <script src="briefing.js"></script>
+  <script src="cover.js"></script>
+  <script src="start.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
